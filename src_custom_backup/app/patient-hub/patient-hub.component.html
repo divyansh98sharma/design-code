@@ -1,0 +1,286 @@
+<p-toast />
+
+<p-sidebar
+  [(visible)]="showDrawer()"
+  position="right"
+  [modal]="false"
+  styleClass="ph-prescribe-drawer"
+>
+  <ng-template pTemplate="header">
+    <div class="ph-drawer__header">
+      <h2>Prescribe Medication</h2>
+      <button pButton type="button" icon="pi pi-times" (click)="toggleDrawer()"></button>
+    </div>
+  </ng-template>
+
+  <div class="ph-drawer__body">
+    <form class="ph-form">
+      <div class="ph-form__field">
+        <label for="medication">Medication<span>*</span></label>
+        <input pInputText id="medication" placeholder="Search drug name" />
+      </div>
+
+      <div class="ph-form__grid">
+        <div class="ph-form__field">
+          <label for="dose">Dose (mg)</label>
+          <input pInputText id="dose" [formControl]="prescriptionDose" />
+          <small
+            class="ph-field-error"
+            *ngIf="prescriptionDose.invalid && prescriptionDose.touched"
+          >
+            Enter a dose between 1 and 2000 mg.
+          </small>
+        </div>
+        <div class="ph-form__field">
+          <label for="frequency">Frequency</label>
+          <textarea id="frequency" pInputTextarea rows="3"></textarea>
+        </div>
+      </div>
+
+      <div class="ph-tag-stack">
+        <p-tag value="Penicillin Allergy" severity="danger" icon="pi pi-exclamation-triangle" />
+        <p-tag value="High Risk - Diabetes" severity="warning" icon="pi pi-exclamation-circle" />
+      </div>
+    </form>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="ph-drawer__footer">
+      <button pButton label="Cancel" class="p-button-outlined" (click)="toggleDrawer()" />
+      <button pButton label="Send Prescription" icon="pi pi-send" />
+    </div>
+  </ng-template>
+</p-sidebar>
+
+<p-dialog
+  [(visible)]="showCommandBar()"
+  header="Quick Search"
+  modal="true"
+  [style]="{ width: '32rem' }"
+  contentStyleClass="ph-command-dialog"
+  (onHide)="showCommandBar.set(false)"
+>
+  <div class="ph-command">
+    <span class="pi pi-search ph-command__icon"></span>
+    <input
+      pInputText
+      autofocus
+      placeholder="Search for patients, medications, labs, orders…"
+      class="ph-command__input"
+    />
+    <kbd class="ph-command__kbd">ESC</kbd>
+  </div>
+</p-dialog>
+
+<p-dialog
+  [(visible)]="showCriticalAlert()"
+  modal="true"
+  [style]="{ width: '26rem' }"
+  styleClass="ph-critical-alert"
+  (onHide)="dismissCriticalAlert()"
+>
+  <div class="ph-critical-alert__header">
+    <i class="pi pi-exclamation-triangle"></i>
+    <h3>Drug Interaction Warning</h3>
+  </div>
+  <div class="ph-critical-alert__body">
+    <p><strong>What went wrong:</strong> Metformin interacts with the newly prescribed medication.</p>
+    <p><strong>What to do:</strong> Review alternative medications or adjust dosage. Consult pharmacist if needed.</p>
+  </div>
+  <div class="ph-critical-alert__footer">
+    <button pButton label="Cancel" class="p-button-outlined" (click)="dismissCriticalAlert()" />
+    <button
+      pButton
+      label="Override (Logged)"
+      icon="pi pi-exclamation-triangle"
+      class="p-button-danger"
+      (click)="dismissCriticalAlert(); messageService.add({ severity: 'warn', summary: 'Override logged' })"
+    />
+  </div>
+</p-dialog>
+
+<div class="ph-root">
+  <aside class="ph-nav">
+    <div class="ph-nav__top">
+      <p-avatar icon="pi pi-heart" shape="circle" size="large"></p-avatar>
+    </div>
+    <nav class="ph-nav__items">
+      <button
+        *ngFor="let nav of ['dashboard', 'labs', 'notes', 'billing']"
+        pButton
+        class="ph-nav__item"
+        [ngClass]="{ 'is-active': activeNav() === nav }"
+        [icon]="
+          nav === 'dashboard'
+            ? 'pi pi-th-large'
+            : nav === 'labs'
+            ? 'pi pi-flask'
+            : nav === 'notes'
+            ? 'pi pi-file-text'
+            : 'pi pi-credit-card'
+        "
+        (click)="activeNav.set(nav as any)"
+      ></button>
+    </nav>
+    <div class="ph-nav__bottom">
+      <button pButton icon="pi pi-lock" class="ph-nav__item"></button>
+      <button pButton icon="pi pi-sign-out" class="ph-nav__item"></button>
+    </div>
+  </aside>
+
+  <main class="ph-main">
+    <header class="ph-header">
+      <div class="ph-header__left">
+        <button pButton icon="pi pi-chevron-left" class="p-button-rounded p-button-text" />
+        <div>
+          <h1>Patient Hub</h1>
+          <span class="ph-subtitle">Eleanor Pena • MRN 0045132</span>
+        </div>
+      </div>
+      <div class="ph-header__actions">
+        <div class="ph-autosave">
+          <i class="pi pi-save"></i>
+          <span>Last saved {{ lastSaved() }}</span>
+        </div>
+        <button pButton icon="pi pi-search" label="Search" (click)="showCommandBar.set(true)"></button>
+      </div>
+    </header>
+
+    <section *ngIf="showStaleData()" class="ph-banner ph-banner--info">
+      <div>
+        <i class="pi pi-info-circle"></i>
+        Another user updated this record 2 minutes ago. Refresh to see latest data.
+      </div>
+      <div class="ph-banner__actions">
+        <button pButton label="Refresh Data" class="p-button-outlined" (click)="refreshData()" />
+      </div>
+    </section>
+
+    <section *ngIf="chiefComplaint.dirty || bp.dirty || prescriptionDose.dirty" class="ph-banner ph-banner--warn">
+      <div>
+        <i class="pi pi-exclamation-circle"></i>
+        You have unsaved changes. Press <kbd>Alt+S</kbd> to save.
+      </div>
+      <div class="ph-banner__actions">
+        <button pButton label="Save now" (click)="saveDraft()" />
+      </div>
+    </section>
+
+    <section class="ph-launchpad">
+      <ng-container *ngFor="let action of quickActions">
+        <button
+          pButton
+          [icon]="action.icon"
+          [label]="action.label"
+          [ngClass]="{
+            'p-button-outlined surface-0 text-color-secondary': action.variant === 'secondary',
+            'p-button-danger': action.variant === 'danger'
+          }"
+          [disabled]="action.disabled"
+          pTooltip="{{ action.disabledReason || action.shortcut }}"
+          tooltipPosition="top"
+          (click)="
+            action.label === 'Order Labs'
+              ? startLabOrder()
+              : action.label === 'Prescribe'
+              ? toggleDrawer()
+              : action.label === 'Override Warning'
+              ? openCriticalAlert()
+              : null
+          "
+        ></button>
+      </ng-container>
+      <p-progressBar *ngIf="isOrderingLabs()" mode="indeterminate" styleClass="ph-launchpad__progress"></p-progressBar>
+    </section>
+
+    <div class="ph-content">
+      <div class="ph-grid">
+        <div class="ph-column">
+          <p-card header="Chief Complaint">
+            <div class="ph-form__field">
+              <label for="complaint">Patient's Primary Concern *</label>
+              <textarea
+                id="complaint"
+                pInputTextarea
+                rows="3"
+                [formControl]="chiefComplaint"
+                autoResize="true"
+              ></textarea>
+            </div>
+          </p-card>
+
+          <p-card header="Vitals">
+            <div class="ph-form__field">
+              <label for="bp">Blood Pressure *</label>
+              <input pInputText id="bp" [formControl]="bp" placeholder="120/80" />
+              <small class="ph-field-error" *ngIf="bp.errors?.['format']">Use systolic/diastolic format.</small>
+              <small class="ph-field-error" *ngIf="bp.errors?.['range']">Systolic 70–250, diastolic 40–150.</small>
+            </div>
+            <div class="ph-form__field">
+              <label for="temp">Temperature</label>
+              <input pInputText id="temp" value="98.6°F" />
+            </div>
+            <div class="ph-form__field">
+              <label for="hr">Heart Rate</label>
+              <input pInputText id="hr" value="72 bpm" />
+            </div>
+          </p-card>
+
+          <p-card header="Current Medications">
+            <p-table [value]="medications" class="ph-table">
+              <ng-template pTemplate="header">
+                <tr>
+                  <th>Medication</th>
+                  <th>Dose</th>
+                  <th>Frequency</th>
+                </tr>
+              </ng-template>
+              <ng-template pTemplate="body" let-med>
+                <tr>
+                  <td>{{ med.name }}</td>
+                  <td>{{ med.dose }}</td>
+                  <td>{{ med.frequency }}</td>
+                </tr>
+              </ng-template>
+            </p-table>
+          </p-card>
+        </div>
+
+        <div class="ph-column">
+          <p-card header="Recent Labs">
+            <div class="ph-lab" *ngFor="let lab of labs" [ngClass]="'ph-lab--' + lab.severity">
+              <span>{{ lab.name }}</span>
+              <span>{{ lab.value }} {{ lab.trend }}</span>
+            </div>
+          </p-card>
+
+          <p-card header="Allergies" [subheader]="allergies.length + ' Active'">
+            <p-message
+              *ngFor="let allergy of allergies"
+              [severity]="allergy.severity === 'critical' ? 'error' : 'warn'"
+              [text]="allergy.name + ' • ' + allergy.details"
+            ></p-message>
+          </p-card>
+
+          <p-card header="Active Problems">
+            <ul class="ph-problems">
+              <li *ngFor="let problem of problems">
+                <h4>{{ problem.title }}</h4>
+                <span>{{ problem.meta }}</span>
+              </li>
+            </ul>
+          </p-card>
+        </div>
+      </div>
+    </div>
+
+    <section class="ph-keyboard-hints" *ngIf="showKeyboardHints()">
+      <h4>Keyboard Shortcuts</h4>
+      <ul>
+        <li><kbd>Ctrl/Cmd + K</kbd> Search</li>
+        <li><kbd>Alt + S</kbd> Save</li>
+        <li><kbd>Alt + P</kbd> Prescribe</li>
+      </ul>
+    </section>
+  </main>
+</div>

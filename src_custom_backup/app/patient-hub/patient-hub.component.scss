@@ -1,0 +1,299 @@
+@use '../tokens' as tokens;
+
+:host {
+  display: block;
+  background: tokens.$color-secondary-050;
+  min-height: 100vh;
+  color: tokens.$color-body;
+  font-family: 'Inter', system-ui, sans-serif;
+}
+
+.ph-root {
+  display: grid;
+  grid-template-columns: 72px 1fr;
+  height: 100vh;
+}
+
+.ph-nav {
+  background: tokens.$color-secondary-900;
+  color: tokens.$color-white;
+  padding: tokens.$space-16 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: tokens.$space-16;
+
+  &__item {
+    width: 48px;
+    height: 48px;
+    border-radius: tokens.$radius-round;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: tokens.$color-secondary-700;
+    background: transparent;
+    border: none;
+
+    &.is-active {
+      background: tokens.$color-user-050;
+      color: tokens.$color-user-primary;
+      border-left: 3px solid tokens.$color-user-primary;
+    }
+  }
+
+  &__top,
+  &__bottom {
+    display: flex;
+    flex-direction: column;
+    gap: tokens.$space-12;
+  }
+
+  &__items {
+    flex: 1;
+    display: grid;
+    gap: tokens.$space-12;
+  }
+}
+
+.ph-main {
+  display: flex;
+  flex-direction: column;
+  padding: tokens.$space-16 tokens.$space-24;
+  gap: tokens.$space-16;
+  overflow-y: auto;
+}
+
+.ph-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: tokens.$color-white;
+  border-radius: tokens.$radius-12;
+  padding: tokens.$space-16 tokens.$space-24;
+  box-shadow: tokens.$shadow-100;
+
+  &__left {
+    display: flex;
+    align-items: center;
+    gap: tokens.$space-16;
+
+    h1 {
+      margin: 0;
+      color: tokens.$color-header;
+    }
+  }
+
+  &__actions {
+    display: flex;
+    align-items: center;
+    gap: tokens.$space-16;
+  }
+}
+
+.ph-subtitle {
+  color: tokens.$color-metadata;
+}
+
+.ph-autosave {
+  display: flex;
+  align-items: center;
+  gap: tokens.$space-8;
+  color: tokens.$color-metadata;
+}
+
+.ph-banner {
+  display: flex;
+  justify-content: space-between;
+  padding: tokens.$space-16;
+  border-radius: tokens.$radius-8;
+  border: 1px solid transparent;
+  align-items: center;
+
+  &--info {
+    background: tokens.$color-user-050;
+    border-color: tokens.$color-user-primary;
+    color: tokens.$color-user-primary;
+  }
+
+  &--warn {
+    background: tokens.$color-warning-050;
+    border-color: tokens.$color-warning-primary;
+    color: tokens.$color-warning-800;
+  }
+
+  &__actions {
+    display: flex;
+    gap: tokens.$space-8;
+  }
+}
+
+.ph-launchpad {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$space-8;
+  background: tokens.$color-white;
+  padding: tokens.$space-16;
+  border-radius: tokens.$radius-12;
+  box-shadow: tokens.$shadow-50;
+
+  &__progress {
+    flex: 1 1 100%;
+  }
+}
+
+.ph-content {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$space-16;
+}
+
+.ph-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: tokens.$space-16;
+}
+
+.ph-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$space-4;
+
+  label {
+    font-weight: 600;
+    color: tokens.$color-header;
+  }
+
+  textarea,
+  input {
+    border-radius: tokens.$radius-4;
+  }
+}
+
+.ph-form__grid {
+  display: grid;
+  gap: tokens.$space-16;
+}
+
+.ph-field-error {
+  color: tokens.$color-error-primary;
+  font-size: tokens.$font-12;
+}
+
+.ph-lab {
+  display: flex;
+  justify-content: space-between;
+  padding: tokens.$space-8 tokens.$space-12;
+  border-radius: tokens.$radius-6;
+
+  &--high {
+    background: tokens.$color-error-050;
+    color: tokens.$color-error-primary;
+  }
+
+  &--good {
+    background: tokens.$color-success-050;
+    color: tokens.$color-success-primary;
+  }
+
+  &--medium {
+    background: tokens.$color-secondary-100;
+    color: tokens.$color-body;
+  }
+}
+
+.ph-problems {
+  list-style: none;
+  display: grid;
+  gap: tokens.$space-12;
+  margin: 0;
+  padding: 0;
+
+  li {
+    border-bottom: 1px solid tokens.$color-secondary-100;
+    padding-bottom: tokens.$space-8;
+
+    h4 {
+      margin: 0;
+      color: tokens.$color-header;
+    }
+
+    span {
+      color: tokens.$color-metadata;
+    }
+  }
+}
+
+.ph-keyboard-hints {
+  position: fixed;
+  bottom: tokens.$space-24;
+  right: tokens.$space-24;
+  background: tokens.$color-secondary-900;
+  color: tokens.$color-white;
+  padding: tokens.$space-16;
+  border-radius: tokens.$radius-8;
+  box-shadow: tokens.$shadow-100;
+
+  ul {
+    margin: tokens.$space-8 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: tokens.$space-4;
+  }
+}
+
+.ph-command,
+.ph-command-dialog {
+  display: flex;
+  align-items: center;
+  gap: tokens.$space-8;
+}
+
+.ph-command__input {
+  flex: 1;
+  border: none;
+  outline: none;
+}
+
+.ph-command__kbd {
+  background: tokens.$color-secondary-100;
+  padding: 2px 8px;
+  border-radius: tokens.$radius-4;
+}
+
+.ph-prescribe-drawer {
+  .ph-drawer__header,
+  .ph-drawer__footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: tokens.$space-12;
+  }
+}
+
+.ph-drawer__body {
+  display: flex;
+  flex-direction: column;
+  gap: tokens.$space-16;
+}
+
+.ph-tag-stack {
+  display: flex;
+  flex-wrap: wrap;
+  gap: tokens.$space-8;
+}
+
+.ph-critical-alert {
+  .ph-critical-alert__header {
+    display: flex;
+    align-items: center;
+    gap: tokens.$space-8;
+    color: tokens.$color-error-primary;
+  }
+
+  .ph-critical-alert__footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: tokens.$space-8;
+  }
+}

@@ -1,0 +1,35 @@
+@use './app/tokens' as tokens;
+
+@import 'primeng/resources/themes/lara-light-blue/theme.css';
+@import 'primeng/resources/primeng.min.css';
+@import 'primeicons/primeicons.css';
+@import 'primeflex/primeflex.css';
+
+body {
+  margin: 0;
+  font-family: 'Inter', system-ui, sans-serif;
+  background: tokens.$color-secondary-050;
+  color: tokens.$color-body;
+}
+
+.p-button-primary {
+  background: tokens.$color-user-primary;
+  border-color: transparent;
+
+  &:hover {
+    background: tokens.$color-user-600;
+  }
+}
+
+.p-button-danger {
+  background: tokens.$color-error-primary;
+  border-color: transparent;
+}
+
+.surface-0 {
+  background: tokens.$color-white !important;
+}
+
+.text-color-secondary {
+  color: tokens.$color-body !important;
+}
